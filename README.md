@@ -1,4 +1,4 @@
-# Event Ticketing — microservices on Spring Boot
+# Event Ticketing - microservices on Spring Boot
 
 Endterm group project (Backend Framework. Spring). Customers browse events, book seats and pay
 (simulated); organizers create events with seat maps.
