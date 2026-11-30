@@ -1,0 +1,8 @@
+spring:
+  datasource:
+    url: ${EVENT_DB_URL:jdbc:postgresql://localhost:5432/event_db}
+    username: ${EVENT_DB_USER:event_user}
+    password: ${EVENT_DB_PASSWORD}
+logging:
+  level:
+    com.ticketing: DEBUG
