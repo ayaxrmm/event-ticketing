@@ -1,0 +1,22 @@
+# Bonus: build and test every pull request (Testcontainers works on GitHub runners - Docker is available)
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Build and test (unit + slice + Testcontainers)
+        run: mvn -B verify
+      - name: Validate docker-compose
+        run: cp .env.example .env && docker compose config -q

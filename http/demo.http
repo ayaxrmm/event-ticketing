@@ -1,0 +1,130 @@
+### =====================================================================
+### DEMO SCENARIO - everything goes through the GATEWAY only.
+### IntelliJ: open this file, choose environment "local", run top to bottom.
+### Contracts of identity / booking / payment are agreed in docs/architecture.md;
+### their owners (A, B, D) keep these requests in sync with their code.
+### =====================================================================
+
+### --- 1. Security: 401 without a token
+GET {{gateway}}/api/v1/events
+
+### --- 2. Register a customer (identity-service, role A)
+POST {{gateway}}/api/v1/auth/register
+Content-Type: application/json
+
+{ "email": "aru@example.com", "password": "Passw0rd!", "fullName": "Aru Customer" }
+
+### --- 3. Login as customer
+POST {{gateway}}/api/v1/auth/login
+Content-Type: application/json
+
+{ "email": "aru@example.com", "password": "Passw0rd!" }
+
+> {% client.global.set("customerToken", response.body.accessToken); %}
+
+### --- 4. Login as the seeded organizer (see README for demo users)
+POST {{gateway}}/api/v1/auth/login
+Content-Type: application/json
+
+{ "email": "organizer@ticketing.kz", "password": "Organizer123!" }
+
+> {% client.global.set("organizerToken", response.body.accessToken); %}
+
+### --- 5. Protected endpoint with token: search events (paged + filtered)
+GET {{gateway}}/api/v1/events?city=Almaty&status=PUBLISHED&page=0&size=10
+Authorization: Bearer {{customerToken}}
+
+### --- 6. 403: a CUSTOMER cannot create events
+POST {{gateway}}/api/v1/events
+Authorization: Bearer {{customerToken}}
+Content-Type: application/json
+
+{ "title": "Hack", "category": "OTHER", "venue": "X", "city": "Almaty",
+  "startsAt": "2027-09-01T15:00:00Z", "endsAt": "2027-09-01T18:00:00Z" }
+
+### --- 7. Organizer creates an event -> 201 + Location
+POST {{gateway}}/api/v1/events
+Authorization: Bearer {{organizerToken}}
+Content-Type: application/json
+
+{ "title": "Dimash - Stranger Tour", "description": "Live in Astana", "category": "CONCERT",
+  "venue": "Barys Arena", "city": "Astana",
+  "startsAt": "2027-09-01T15:00:00Z", "endsAt": "2027-09-01T18:00:00Z" }
+
+> {% client.global.set("newEventId", response.body.id); %}
+
+### --- 8. 400: validation error (ProblemDetail with field errors)
+POST {{gateway}}/api/v1/events
+Authorization: Bearer {{organizerToken}}
+Content-Type: application/json
+
+{ "title": "", "category": "CONCERT" }
+
+### --- 9. Organizer adds a seat map
+POST {{gateway}}/api/v1/events/{{newEventId}}/seats
+Authorization: Bearer {{organizerToken}}
+Content-Type: application/json
+
+{ "section": "VIP", "rows": 2, "seatsPerRow": 5, "price": 40000, "currency": "KZT" }
+
+### --- 10. Publish it
+POST {{gateway}}/api/v1/events/{{newEventId}}/publish
+Authorization: Bearer {{organizerToken}}
+
+### --- 11. 409: publishing twice breaks a business rule
+POST {{gateway}}/api/v1/events/{{newEventId}}/publish
+Authorization: Bearer {{organizerToken}}
+
+### --- 12. Seat map of seeded event 1 (only AVAILABLE seats)
+GET {{gateway}}/api/v1/events/1/seats?status=AVAILABLE
+Authorization: Bearer {{customerToken}}
+
+### --- 13. Sync REST query used by booking-service
+GET {{gateway}}/api/v1/events/1/seats/availability?seatIds=1,2
+Authorization: Bearer {{customerToken}}
+
+### =====================================================================
+### BUSINESS PROCESS - SUCCESS PATH  (booking-service, role B)
+### =====================================================================
+POST {{gateway}}/api/v1/bookings
+Authorization: Bearer {{customerToken}}
+Content-Type: application/json
+
+{ "eventId": 1, "seatIds": [1, 2], "paymentToken": "4242424242424242" }
+
+> {% client.global.set("okBookingId", response.body.id); %}
+
+### state in booking-service -> CONFIRMED
+GET {{gateway}}/api/v1/bookings/{{okBookingId}}
+Authorization: Bearer {{customerToken}}
+
+### state in event-service -> seats 1,2 SOLD
+GET {{gateway}}/api/v1/events/1/seats/availability?seatIds=1,2
+Authorization: Bearer {{customerToken}}
+
+### state in payment-service -> COMPLETED
+GET {{gateway}}/api/v1/payments?bookingId={{okBookingId}}
+Authorization: Bearer {{customerToken}}
+
+### =====================================================================
+### BUSINESS PROCESS - FAILURE PATH + COMPENSATION (declined card)
+### =====================================================================
+POST {{gateway}}/api/v1/bookings
+Authorization: Bearer {{customerToken}}
+Content-Type: application/json
+
+{ "eventId": 1, "seatIds": [3, 4], "paymentToken": "4000000000000002" }
+
+> {% client.global.set("failBookingId", response.body.id); %}
+
+### booking -> CANCELLED
+GET {{gateway}}/api/v1/bookings/{{failBookingId}}
+Authorization: Bearer {{customerToken}}
+
+### compensation: seats 3,4 are AVAILABLE again
+GET {{gateway}}/api/v1/events/1/seats/availability?seatIds=3,4
+Authorization: Bearer {{customerToken}}
+
+### --- Organizer: my events
+GET {{gateway}}/api/v1/events/mine
+Authorization: Bearer {{organizerToken}}
