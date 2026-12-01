@@ -1,0 +1,7 @@
+app:
+  jwt:
+    secret: test-only-secret-not-used-anywhere-else-123456
+spring:
+  kafka:
+    consumer:
+      auto-offset-reset: earliest
