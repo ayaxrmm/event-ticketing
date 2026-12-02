@@ -35,7 +35,7 @@ import static org.awaitility.Awaitility.await;
 @ActiveProfiles("test")
 @Testcontainers
 class PaymentServiceIT {
-    private static final UUID CUSTOMER = UUID.fromString("33333333-3333-3333-3333-333333333333");
+    private static final UUID CUSTOMER = UUID.fromString("11111111-1111-1111-1111-111111111111");
 
     @Container
     @ServiceConnection

@@ -8,7 +8,7 @@ import java.util.UUID;
  * Ready-made objects for tests, so each test shows only what matters to it.
  */
 public final class TestPayments {
-    public static final UUID CUSTOMER = UUID.fromString("33333333-3333-3333-3333-333333333333");
+    public static final UUID CUSTOMER = UUID.fromString("11111111-1111-1111-1111-111111111111");
     public static final UUID OTHER_CUSTOMER = UUID.fromString("44444444-4444-4444-4444-444444444444");
     public static final Instant NOW = Instant.parse("2026-12-01T10:00:00Z");
     public static final CardNumber GOOD_CARD = new CardNumber("4242424242424242");
