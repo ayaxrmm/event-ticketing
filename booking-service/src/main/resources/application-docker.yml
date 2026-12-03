@@ -7,3 +7,7 @@ spring:
     password: ${BOOKING_DB_PASSWORD}
   kafka:
     bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS}
+
+app:
+  services:
+    event-url: ${EVENT_SERVICE_URL:http://event-service:8080}

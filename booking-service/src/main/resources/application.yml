@@ -36,6 +36,8 @@ server:
 app:
   jwt:
     secret: ${JWT_SECRET}
+  services:
+    event-url: ${EVENT_SERVICE_URL:http://localhost:8083}
 
 management:
   endpoints:
@@ -58,3 +60,17 @@ management:
 logging:
   pattern:
     console: "%d{yyyy-MM-dd'T'HH:mm:ss.SSSXXX} %-5level [${spring.application.name},%X{correlationId:-}] [%thread] %logger{36} - %msg%n"
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      eventService:
+        ignoreExceptions:
+          - org.springframework.web.client.HttpClientErrorException
+        slidingWindowType: COUNT_BASED
+        slidingWindowSize: 10
+        minimumNumberOfCalls: 5
+        failureRateThreshold: 50
+        waitDurationInOpenState: 10s
+        permittedNumberOfCallsInHalfOpenState: 3
+        automaticTransitionFromOpenToHalfOpenEnabled: true
