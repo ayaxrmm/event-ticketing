@@ -6,6 +6,7 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 @Entity
@@ -21,13 +22,13 @@ public class Booking {
     @Column(nullable = false)
     private Long eventId;
 
-    @ElementCollection
-    @CollectionTable(
-            name = "booking_seats",
-            joinColumns = @JoinColumn(name = "booking_id")
+    @OneToMany(
+            mappedBy = "booking",
+            cascade = CascadeType.ALL,
+            orphanRemoval = true
     )
-    @Column(name = "seat_id", nullable = false)
-    private List<Long> seatIds = new ArrayList<>();
+    @OrderBy("seatId ASC")
+    private List<BookingItem> items = new ArrayList<>();
 
     @Column(nullable = false, precision = 19, scale = 2)
     private BigDecimal totalAmount;
@@ -57,14 +58,22 @@ public class Booking {
 
     public Booking(UUID userId,
                    Long eventId,
-                   List<Long> seatIds,
+                   Map<Long, BigDecimal> seatPrices,
                    BigDecimal totalAmount,
                    String currency) {
 
         this.id = UUID.randomUUID();
         this.userId = userId;
         this.eventId = eventId;
-        this.seatIds = new ArrayList<>(seatIds);
+        seatPrices.entrySet().stream()
+                .sorted(Map.Entry.comparingByKey())
+                .forEach(entry -> this.items.add(
+                        new BookingItem(
+                                this,
+                                entry.getKey(),
+                                entry.getValue()
+                        )
+                ));
         this.totalAmount = totalAmount;
         this.currency = currency;
         this.status = BookingStatus.PENDING;
@@ -107,7 +116,13 @@ public class Booking {
     }
 
     public List<Long> getSeatIds() {
-        return List.copyOf(seatIds);
+        return items.stream()
+                .map(BookingItem::getSeatId)
+                .toList();
+    }
+
+    public List<BookingItem> getItems() {
+        return List.copyOf(items);
     }
 
     public BigDecimal getTotalAmount() {

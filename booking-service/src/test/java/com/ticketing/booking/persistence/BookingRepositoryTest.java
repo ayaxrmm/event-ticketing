@@ -39,7 +39,10 @@ class BookingRepositoryTest {
         return new Booking(
                 userId,
                 1L,
-                List.of(1L, 2L),
+                java.util.Map.of(
+                        1L, new BigDecimal("40000.00"),
+                        2L, new BigDecimal("40000.00")
+                ),
                 new BigDecimal("80000.00"),
                 "KZT"
         );
