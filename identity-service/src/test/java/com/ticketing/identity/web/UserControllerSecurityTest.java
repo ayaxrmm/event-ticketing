@@ -21,6 +21,8 @@ import org.springframework.test.web.servlet.request.RequestPostProcessor;
 import java.util.UUID;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -65,6 +67,24 @@ class UserControllerSecurityTest {
     void meReturnsOwnProfile() throws Exception {
         when(userService.get(any(), any())).thenReturn(new User("a@b.kz", "hash", "A", Role.CUSTOMER));
         mvc.perform(get("/api/v1/users/me").with(as("CUSTOMER"))).andExpect(status().isOk());
+    }
+
+    @Test
+    void myLoginsNeedsToken() throws Exception {
+        mvc.perform(get("/api/v1/users/me/logins")).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void myLoginsReturnsOnlyCallersHistory() throws Exception {
+        UUID me = UUID.randomUUID();
+        when(userService.loginHistory(any(), any())).thenReturn(Page.empty());
+
+        mvc.perform(get("/api/v1/users/me/logins")
+                        .with(jwt().jwt(j -> j.subject(me.toString()))
+                                .authorities(new SimpleGrantedAuthority("ROLE_CUSTOMER"))))
+                .andExpect(status().isOk());
+
+        verify(userService).loginHistory(eq(me), any());
     }
 
     private static RequestPostProcessor as(String role) {

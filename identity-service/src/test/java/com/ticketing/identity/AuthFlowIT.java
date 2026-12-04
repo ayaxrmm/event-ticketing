@@ -55,6 +55,11 @@ class AuthFlowIT {
         mvc.perform(get("/api/v1/users/me").header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.email").value("it@example.com"));
+
+        // only the successful login is in the history, the failed one is not
+        mvc.perform(get("/api/v1/users/me/logins").header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalElements").value(1));
     }
 
     @Test

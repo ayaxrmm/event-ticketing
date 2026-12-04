@@ -31,11 +31,18 @@ Client --JWT--> Gateway --------------> Service ---------------------> Service c
 | POST | `/api/v1/auth/register` | anyone - always creates a **CUSTOMER** (no role field, no self-promotion) |
 | POST | `/api/v1/auth/login` | anyone - wrong email and wrong password give the same 401 message |
 | GET | `/api/v1/users/me` | any logged-in user |
+| GET | `/api/v1/users/me/logins` | any logged-in user - **only own** login history, the id is taken from the token |
 | GET | `/api/v1/users/{id}` | owner or ADMIN |
 | GET | `/api/v1/users` | ADMIN |
 | PUT | `/api/v1/users/{id}/role` | ADMIN (this is how someone becomes ORGANIZER) |
 
 Passwords: stored only as **BCrypt** hashes, never returned or logged. Email is stored lower-case, unique (409 on duplicate).
+
+**Login history** (`LoginHistory`, relation **User 1-\* LoginHistory**, table `login_history`, migration `V3__login_history.sql`):
+every *successful* login saves time, IP address and User-Agent; a failed login saves nothing.
+The IP is the **last** value of `X-Forwarded-For` - the gateway appends it; earlier values come from the client
+and can be faked. Without the header the direct peer address is used. A user reads it via `/users/me/logins`
+(newest first, paged); there is no way to pass another user's id.
 
 ## 4. Role and ownership rules for all services
 
@@ -62,10 +69,11 @@ me.requireOwnerOrAdmin(event.getOrganizerId());      // 403 if not owner and not
 |---|---|
 | `GatewaySecurityTest` | no token / garbage token / token with another key -> 401; valid token passes; login is public |
 | `TokenServiceTest` | our token is accepted by the shared decoder; other key or expired -> rejected |
-| `AuthServiceTest` | register gives CUSTOMER + hashed password; duplicate email 409; wrong password rejected |
-| `UserControllerSecurityTest` | 401 without token, 403 for CUSTOMER on admin endpoints, 200 for ADMIN |
+| `AuthServiceTest` | register gives CUSTOMER + hashed password; duplicate email 409; wrong password rejected; successful login saved to history (user, IP, User-Agent, time); failed login not saved |
+| `UserControllerSecurityTest` | 401 without token, 403 for CUSTOMER on admin endpoints, 200 for ADMIN; `/users/me/logins` needs a token and reads only the caller's history (id from token) |
+| `ClientIpTest` | IP = last `X-Forwarded-For` value (added by gateway); without the header -> remote address |
 | `CurrentUserTest` | owner allowed, ADMIN allowed, anybody else 403 |
-| `AuthFlowIT` (Testcontainers, needs Docker) | register -> login -> `/users/me` against real PostgreSQL + Flyway |
+| `AuthFlowIT` (Testcontainers, needs Docker) | register -> login -> `/users/me` -> `/users/me/logins` (exactly 1 entry) against real PostgreSQL + Flyway |
 
 ## 6. Known limits (honest answers for the defense)
 
