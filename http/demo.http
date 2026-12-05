@@ -22,6 +22,14 @@ Content-Type: application/json
 
 > {% client.global.set("customerToken", response.body.accessToken); %}
 
+### --- 3a. Who am I (identity-service reads the token)
+GET {{gateway}}/api/v1/users/me
+Authorization: Bearer {{customerToken}}
+
+### --- 3b. 403: a CUSTOMER cannot list users (ADMIN only)
+GET {{gateway}}/api/v1/users
+Authorization: Bearer {{customerToken}}
+
 ### --- 4. Login as the seeded organizer (see README for demo users)
 POST {{gateway}}/api/v1/auth/login
 Content-Type: application/json

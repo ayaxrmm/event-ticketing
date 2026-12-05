@@ -19,6 +19,8 @@ server:
 app:
   jwt:
     secret: ${JWT_SECRET}
+    issuer: ticketing-identity
+    access-token-ttl: ${JWT_TTL:1h}
 
 management:
   endpoints:
