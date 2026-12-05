@@ -26,6 +26,10 @@ Content-Type: application/json
 GET {{gateway}}/api/v1/users/me
 Authorization: Bearer {{customerToken}}
 
+### --- 3a+. My login history (only own, id from the token)
+GET {{gateway}}/api/v1/users/me/logins
+Authorization: Bearer {{customerToken}}
+
 ### --- 3b. 403: a CUSTOMER cannot list users (ADMIN only)
 GET {{gateway}}/api/v1/users
 Authorization: Bearer {{customerToken}}

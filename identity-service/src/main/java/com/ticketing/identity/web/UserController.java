@@ -3,6 +3,7 @@ package com.ticketing.identity.web;
 import com.ticketing.common.security.CurrentUser;
 import com.ticketing.identity.application.UserService;
 import com.ticketing.identity.web.dto.ChangeRoleRequest;
+import com.ticketing.identity.web.dto.LoginHistoryResponse;
 import com.ticketing.identity.web.dto.UserResponse;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
@@ -32,6 +33,12 @@ public class UserController {
     public UserResponse me(Authentication auth) {
         CurrentUser current = CurrentUser.from(auth);
         return UserResponse.from(userService.get(current.id(), current));
+    }
+
+    /** Only own history: the id comes from the token, never from the request. */
+    @GetMapping("/me/logins")
+    public Page<LoginHistoryResponse> myLogins(Authentication auth, Pageable pageable) {
+        return userService.loginHistory(CurrentUser.from(auth).id(), pageable).map(LoginHistoryResponse::from);
     }
 
     @GetMapping("/{id}")
