@@ -1,0 +1,59 @@
+:root {
+  /* surfaces: dark navy */
+  --bg: #070a1f;
+  --bg-elevated: #0d1233;
+  --surface: #121842;
+  --surface-2: #1a2154;
+  --surface-hover: #212a66;
+  --border: rgba(148, 163, 255, 0.14);
+  --border-strong: rgba(148, 163, 255, 0.28);
+
+  /* text */
+  --text: #eef0ff;
+  --text-muted: #a3a9d6;
+  --text-faint: #6f76a8;
+
+  /* brand */
+  --primary: #8b5cf6;
+  --primary-strong: #7c3aed;
+  --primary-soft: rgba(139, 92, 246, 0.16);
+  --accent: #ec4899;
+  --accent-soft: rgba(236, 72, 153, 0.16);
+  --gradient-brand: linear-gradient(135deg, #8b5cf6 0%, #c026d3 50%, #ec4899 100%);
+  --gradient-hero: radial-gradient(1200px 600px at 10% -10%, rgba(139, 92, 246, 0.35), transparent 60%),
+    radial-gradient(900px 500px at 100% 0%, rgba(236, 72, 153, 0.22), transparent 60%);
+
+  /* status */
+  --success: #2dd4bf;
+  --success-soft: rgba(45, 212, 191, 0.14);
+  --warning: #fbbf24;
+  --warning-soft: rgba(251, 191, 36, 0.14);
+  --danger: #fb7185;
+  --danger-soft: rgba(251, 113, 133, 0.14);
+  --info: #60a5fa;
+  --info-soft: rgba(96, 165, 250, 0.14);
+
+  /* type */
+  --font: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.875rem;
+  --fs-md: 1rem;
+  --fs-lg: 1.125rem;
+  --fs-xl: 1.375rem;
+  --fs-2xl: 1.75rem;
+  --fs-3xl: clamp(2rem, 4vw, 2.75rem);
+  --fs-hero: clamp(2.4rem, 6vw, 4.5rem);
+
+  /* shape */
+  --radius-sm: 8px;
+  --radius: 14px;
+  --radius-lg: 22px;
+  --radius-pill: 999px;
+  --shadow: 0 10px 30px rgba(3, 6, 30, 0.45);
+  --shadow-glow: 0 10px 40px rgba(139, 92, 246, 0.35);
+
+  /* layout */
+  --container: 1200px;
+  --nav-h: 68px;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
