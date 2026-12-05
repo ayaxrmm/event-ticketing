@@ -5,7 +5,9 @@ import org.slf4j.LoggerFactory;
 import org.springframework.cloud.gateway.filter.GatewayFilterChain;
 import org.springframework.cloud.gateway.filter.GlobalFilter;
 import org.springframework.core.Ordered;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.server.reactive.ServerHttpRequest;
+import org.springframework.http.server.reactive.ServerHttpRequestDecorator;
 import org.springframework.stereotype.Component;
 import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Mono;
@@ -22,9 +24,16 @@ public class CorrelationIdFilter implements GlobalFilter, Ordered {
         String incoming = exchange.getRequest().getHeaders().getFirst(HEADER);
         String correlationId = (incoming == null || incoming.isBlank()) ? UUID.randomUUID().toString() : incoming;
 
-        ServerHttpRequest request = exchange.getRequest().mutate()
-                .headers(h -> h.set(HEADER, correlationId))
-                .build();
+        // The incoming headers are read-only, so work on a writable copy.
+        HttpHeaders headers = new HttpHeaders();
+        headers.addAll(exchange.getRequest().getHeaders());
+        headers.set(HEADER, correlationId);
+        ServerHttpRequest request = new ServerHttpRequestDecorator(exchange.getRequest()) {
+            @Override
+            public HttpHeaders getHeaders() {
+                return headers;
+            }
+        };
         exchange.getResponse().getHeaders().set(HEADER, correlationId);
 
         log.info("[{}] {} {}", correlationId, request.getMethod(), request.getURI().getPath());
